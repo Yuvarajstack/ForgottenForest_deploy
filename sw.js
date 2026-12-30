@@ -1,0 +1,4 @@
+const C='forest-v1', F=["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "js/actors.js", "js/audio.js", "js/core.js", "js/game.js", "js/levels1.js", "js/levels2.js", "js/night.js", "js/player.js", "js/rain.js", "js/thrill.js", "js/ui.js", "js/world.js", "lib/three.min.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).then(r=>{if(r.ok&&e.request.method==='GET'){const y=r.clone();caches.open(C).then(c=>c.put(e.request,y));}return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true}))));
