@@ -132,7 +132,7 @@ FF.audio = (() => {
     const t = ctx.currentTime;
     amb.wind.g.gain.value = 0;
     amb.wind.f.frequency.setTargetAtTime(280 + 300 * (0.5 + 0.5 * Math.sin(t * 0.31) * Math.sin(t * 0.17)), t, 0.4);
-    amb.rain.g.gain.value = 0;
+    amb.rain.g.gain.value = 0; if (!st.indoor && st.rain > 0.2 && performance.now() > (FF.nextThunder || 0)) { FF.nextThunder = performance.now() + 9000 + Math.random() * 12000; FF.audio.sfx("thunder"); }
     if (amb.real) amb.real.gain.setTargetAtTime(FF.snowing || st.indoor ? 0 : Math.min(1, st.rain) * 0.3, t, 0.8);
     amb.water.g.gain.value = 0;
     music.tension = FF.damp(music.tension, st.tension, 1.5, dt);

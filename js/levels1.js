@@ -9,7 +9,7 @@ const PI = Math.PI;
 FF.levels.push({
   title: 'The Unknown Entrance', root: 220,
   twist: 'The photograph on the table is of you, standing in front of this cabin. You have never been here. The ink on the back says: “Visit 9.”',
-  theme: { seed: 11, size: 120, time: 16.8, timeSpeed: 0.012, fog: 0.015, wind: 0.5 },
+  theme: { seed: 11, size: 120, time: 16.8, timeSpeed: 0.012, fog: 0.03, wind: 0.5 },
   build(L) {
     const w = L.world, g = L.g;
     w.path([[0, 54], [0, 30], [-18, 22], [-8, 8], [12, 11], [6, -3], [15, -14], [9, -24], [22, -30]], 4.5);
@@ -136,7 +136,7 @@ FF.levels.push({
 FF.levels.push({
   title: 'The Abandoned Village', root: 196,
   twist: 'The one normal house rearranged itself the moment you looked away. It was not abandoned. It was waiting for you to leave.',
-  theme: { seed: 37, size: 120, time: 16.2, timeSpeed: 0.008, fog: 0.022, wind: 0.6, ground: 'autumn', trees: 0.85 },
+  theme: { seed: 37, size: 120, time: 16.2, timeSpeed: 0.008, fog: 0.042, wind: 0.6, ground: 'autumn', trees: 0.85 },
   build(L) {
     const w = L.world, g = L.g;
     w.path([[0, 56], [0, 16], [0, -30]], 5); w.path([[-13, 12], [13, 12]], 4); w.path([[-13, -12], [13, -14]], 4); w.path([[0, -30], [-12, -42]], 2.6);
