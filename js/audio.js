@@ -17,6 +17,7 @@ FF.audio = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     volumes(); startAmbience(); startMusic(); startRain();
   }
+  ['pointerdown', 'touchend', 'click'].forEach(ev => addEventListener(ev, () => unlock(), true));
   function volumes() { if (!ctx) return; master.gain.value = S().master; musicBus.gain.value = S().music; sfxBus.gain.value = S().sfx; }
 
   function loopNoise(type, freq, q, gain, dest) {
@@ -43,7 +44,7 @@ FF.audio = (() => {
   /* a PannerNode placed in the world, for 3D positional sound */
   function panner(pos) {
     const p = ctx.createPanner();
-    p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 4; p.rolloffFactor = 1.1; p.maxDistance = 90;
+    p.panningModel = FF.isTouch ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 4; p.rolloffFactor = 1.1; p.maxDistance = 90;
     if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y || 1.5; p.positionZ.value = pos.z; }
     else p.setPosition(pos.x, pos.y || 1.5, pos.z);
     p.connect(sfxBus); return p;

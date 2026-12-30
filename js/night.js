@@ -26,7 +26,7 @@ const RAINY = [2, 6, 8];
 const AIR = { 3: [0xd9772b, 0.14, 1.1], 7: [0xff5a1e, 0.07, -0.9], 4: [0xffffff, 0.08, 2], 10: [0xffffff, 0.08, 2] };
 let snow, gustT = 2, dripT = 0;
 function weather(dt, w, c) {
-  if (!snow) { const p = []; for (let i = 0; i < 1500; i++) p.push((Math.random() - 0.5) * 30, Math.random() * 12, (Math.random() - 0.5) * 30);
+  if (!snow) { const p = []; for (let i = 0; i < (FF.isTouch ? 600 : 1500); i++) p.push((Math.random() - 0.5) * 30, Math.random() * 12, (Math.random() - 0.5) * 30);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     snow = new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.85, depthWrite: false })); snow.frustumCulled = false; G.scene.add(snow); }
   const air = AIR[G.levelNo]; FF.snowing = !RAINY.includes(G.levelNo);

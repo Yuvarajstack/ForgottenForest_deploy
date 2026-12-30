@@ -35,6 +35,7 @@ FF.loadSave = () => {
       const d = JSON.parse(raw), def = FF.defaultSave();
       FF.save = Object.assign(def, d, { settings: Object.assign(def.settings, d.settings || {}) });
     }
+    if (FF.isTouch) FF.save.settings.quality = 'low';
   } catch (e) { /* storage unavailable: keep in-memory save */ }
 };
 FF.persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(FF.save)); return true; } catch (e) { return false; } };

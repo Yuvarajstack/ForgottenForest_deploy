@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.yuvaraj.forgottenforest",
+        "sha256_cert_fingerprints": ["B3:AD:C6:02:1E:2F:0E:92:FD:37:2B:8B:AB:3B:CC:6B:2A:F1:4F:65:47:F2:C6:94:28:97:CB:F6:61:C3:59:9A"]
+      }
+    }]

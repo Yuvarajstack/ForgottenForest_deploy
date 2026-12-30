@@ -8,10 +8,10 @@ const uTime = { value: 0 }, uWind = { value: 1 };
 const texCache = {};
 function canvasTex(key, size, draw, repeat) {
   if (texCache[key]) return texCache[key];
-  const c = document.createElement('canvas'); size *= 2; c.width = c.height = size;
-  const cx = c.getContext('2d'); cx.scale(2, 2); draw(cx, size / 2, FF.rng(key.length * 977 + key.charCodeAt(0)));
+  const c = document.createElement('canvas'); const K = FF.isTouch ? 1 : 2; size *= K; c.width = c.height = size;
+  const cx = c.getContext('2d'); cx.scale(K, K); draw(cx, size / K, FF.rng(key.length * 977 + key.charCodeAt(0)));
   const t = new T.CanvasTexture(c);
-  t.encoding = T.sRGBEncoding; t.anisotropy = 16;
+  t.encoding = T.sRGBEncoding; t.anisotropy = FF.isTouch ? 2 : 16;
   if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
   return texCache[key] = t;
 }
@@ -252,7 +252,7 @@ class World {
       }
       if (!moved) break;
     }
-    const lim = this.half + 55;
+    const lim = this.half + (FF.isTouch ? 12 : 55);
     if (!this.theme.indoor) { x = FF.clamp(x, -lim, lim); z = FF.clamp(z, -lim, lim); }
     return [x, z];
   }
@@ -283,7 +283,7 @@ class World {
 
   /* ----- navigation (A* on a grid), used by enemies, companions and the self-test ----- */
   walkable(x, z, rad, deepOk) {
-    if (Math.abs(x) > this.half + 55 || Math.abs(z) > this.half + 55) if (!this.theme.indoor) return false;
+    if (Math.abs(x) > this.half + (FF.isTouch ? 12 : 55) || Math.abs(z) > this.half + (FF.isTouch ? 12 : 55)) if (!this.theme.indoor) return false;
     const g = this.groundAt(x, z, this.heightAt(x, z) + 0.5);
     if (!deepOk && this.waterAt(x, z) - g > 1.0) return false;
     for (const c of this.near(x, z, rad + 0.5)) {
@@ -352,6 +352,10 @@ class World {
   instanced(geo, material, items, cast) {
     const chunks = new Map();
     for (const it of items) { const k = Math.floor(it.x / 30) + ',' + Math.floor(it.z / 30); if (!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(it); }
+    if (FF.isTouch) {
+      const o = material, l = o.userData.lite || (o.userData.lite = new T.MeshLambertMaterial({ map: o.map, color: o.color, alphaTest: o.alphaTest, side: o.side }));
+      l.onBeforeCompile = o.onBeforeCompile; l.customProgramCacheKey = o.customProgramCacheKey; material = l;
+    }
     const dummy = new T.Object3D(), col = new T.Color();
     for (const list of chunks.values()) {
       // share vertex buffers, but give each chunk its own bounds so off-screen chunks are skipped
@@ -365,14 +369,15 @@ class World {
         col.setScalar(it.shade || 1); im.setColorAt(i, col);
       });
       im.castShadow = !!cast; im.receiveShadow = true; this.root.add(im);
+      if (FF.isTouch) (this.veg || (this.veg = [])).push({ im, x: g.boundingSphere.center.x, z: g.boundingSphere.center.z, far: g.boundingSphere.radius - 14 + (cast ? 58 : 30) });
     }
   }
   forest(opts = {}) {
     const q = FF.save.settings.quality, R = this.rand, H = this.half;
     const trunks = [], pines = [], crowns = [], rocks = [], bushes = [], grass = [], dead = [];
     const density = this.theme.trees * (opts.density === undefined ? 1 : opts.density);
-    const spacing = 4.6 / Math.sqrt(Math.max(0.2, density));
-    for (let gx = -H - 70; gx < H + 70; gx += spacing) for (let gz = -H - 70; gz < H + 70; gz += spacing) {
+    const spacing = (FF.isTouch ? 5.4 : 4.6) / Math.sqrt(Math.max(0.2, density));
+    for (let gx = -H - (FF.isTouch ? 20 : 70); gx < H + (FF.isTouch ? 20 : 70); gx += spacing) for (let gz = -H - (FF.isTouch ? 20 : 70); gz < H + (FF.isTouch ? 20 : 70); gz += spacing) {
       const x = gx + (R() - 0.5) * spacing * 0.75, z = gz + (R() - 0.5) * spacing * 0.75, outside = Math.abs(x) > H - 1 || Math.abs(z) > H - 1;
       if (!outside && !this.free(x, z, 1.5)) continue;
       if ((Math.abs(x) > H + 14 || Math.abs(z) > H + 14) && R() < 0.5) continue;
@@ -392,13 +397,13 @@ class World {
       rocks.push({ x, y: this.heightAt(x, z) + s * 0.2, z, s, sy: s * 0.7, ry: R() * 6, rx: R() * 0.4, shade: 0.75 + R() * 0.5 });
       if (s > 0.6) this.circle(x, z, s * 0.82, s * 0.85);
     }
-    for (let i = 0; i < count(q === 'low' ? 170 : 320); i++) {
+    for (let i = 0; i < count(FF.isTouch ? 130 : q === 'low' ? 170 : 320); i++) {
       const x = (R() - 0.5) * this.theme.size, z = (R() - 0.5) * this.theme.size, s = 0.6 + R() * 0.8;
       if (!this.free(x, z, 0.3)) continue;
       bushes.push({ x, y: this.heightAt(x, z) + 0.35 * s, z, s, ry: R() * 6, shade: 0.7 + R() * 0.5 });
       this.bushes.push({ x, z, r: 0.9 * s });
     }
-    const ng = q === 'low' ? 2000 : q === 'medium' ? 9000 : 20000;
+    const ng = FF.isTouch ? 1600 : q === 'low' ? 2000 : q === 'medium' ? 9000 : 20000;
     for (let i = 0; i < count(ng); i++) {
       const x = (R() - 0.5) * this.theme.size, z = (R() - 0.5) * this.theme.size;
       if (this.pathDist(x, z) < 0.2 || this.waterAt(x, z) > this.heightAt(x, z)) continue;
@@ -408,7 +413,7 @@ class World {
     /* ferns and fallen logs */
     const fern = [], fm = new T.MeshStandardMaterial({ color: 0x3f6b32, side: T.DoubleSide, roughness: 0.8 }), leaf = new T.ConeGeometry(0.11, 0.9, 3), o = new T.Object3D();
     leaf.translate(0, 0.45, 0);
-    for (let i = 0; i < count(q === 'low' ? 80 : 240); i++) {
+    for (let i = 0; i < count(FF.isTouch ? 60 : q === 'low' ? 80 : 240); i++) {
       const x = (R() - 0.5) * this.theme.size, z = (R() - 0.5) * this.theme.size;
       if (this.free(x, z, 0.4)) fern.push([x, this.heightAt(x, z), z, 0.6 + R() * 0.7]);
     }
@@ -590,7 +595,7 @@ class World {
     }));
     sky.renderOrder = -10; sky.frustumCulled = false; this.sky = sky; this.root.add(sky);
     // rain streaks that follow the camera
-    const n = q === 'low' ? 700 : 2200, pos = new Float32Array(n * 6);
+    const n = FF.isTouch ? 500 : q === 'low' ? 700 : 2200, pos = new Float32Array(n * 6);
     this.drops = []; for (let i = 0; i < n; i++) this.drops.push([(Math.random() - 0.5) * 36, Math.random() * 18, (Math.random() - 0.5) * 36]);
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(pos, 3));
     this.rainMesh = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.38 }));
@@ -626,10 +631,11 @@ class World {
     this.hemi.color.copy(this.skyU.bot.value).lerp(tmp.set(0x9bb0c8), 0.55); this.hemi.groundColor.set(0x2b2a1c);
     this.hemi.intensity = FF.lerp(a[5], b[5], k) + this.flash * 2;
     this.scene.fog.color.copy(this.skyU.bot.value).multiplyScalar(0.85 + this.flash);
-    this.scene.fog.density = this.fogDensity * (this.theme.indoor ? 1 : 0.55);
+    this.scene.fog.density = this.fogDensity * (this.theme.indoor || FF.isTouch ? 1 : 0.55);
     for (const w of this.waters) w.mesh.material.uniforms.uSky.value.copy(this.skyU.bot.value);
   }
   update(dt, cam, focus) {
+    if (this.veg) for (const v of this.veg) v.im.visible = Math.hypot(v.x - cam.position.x, v.z - cam.position.z) < v.far;
     uTime.value += dt; uWind.value = 0.4 + this.wind * (1 + 0.5 * Math.sin(uTime.value * 0.7));
     this.time += dt * this.theme.timeSpeed;
     for (const w of this.waters) w.mesh.material.uniforms.uT.value = uTime.value;

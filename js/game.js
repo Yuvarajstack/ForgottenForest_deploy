@@ -32,7 +32,7 @@ const G = FF.game = {
   },
   applyQuality() {
     const q = FF.save.settings.quality, R = this.renderer;
-    this.ratio = (q === 'low' ? Math.min(1, devicePixelRatio) * 0.85 : q === 'medium' ? Math.min(1.4, devicePixelRatio) : Math.min(2, devicePixelRatio));
+    this.ratio = (q === 'low' ? Math.min(1, devicePixelRatio) * (FF.isTouch ? 0.7 : 0.85) : q === 'medium' ? Math.min(1.4, devicePixelRatio) : Math.min(2, devicePixelRatio));
     R.setPixelRatio(this.ratio);
     R.shadowMap.enabled = q !== 'low'; this.scale = 1; this.resize();
     this.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
