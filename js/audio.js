@@ -130,7 +130,7 @@ FF.audio = (() => {
   function update(dt, st) {
     if (!ctx) return;
     const t = ctx.currentTime;
-    amb.wind.g.gain.value = st.indoor ? 0 : st.wind * 0.08;
+    amb.wind.g.gain.value = 0;
     amb.wind.f.frequency.setTargetAtTime(280 + 300 * (0.5 + 0.5 * Math.sin(t * 0.31) * Math.sin(t * 0.17)), t, 0.4);
     amb.rain.g.gain.value = 0;
     if (amb.real) amb.real.gain.setTargetAtTime(FF.snowing || st.indoor ? 0 : Math.min(1, st.rain) * 0.3, t, 0.8);
